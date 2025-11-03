@@ -68,11 +68,6 @@ class TCP(asyncio.Protocol):
         self.ready.set_result(self.transport)
 
     def data_received(self, data):
-        LOG.log(3, 'Received on socket %s', data)
-        if data == b'\r\n\r\n':
-            return
-
-        self._data += data
         while b'\r\n\r\n' in self._data:
             headers, self._data = self._data.split(b'\r\n\r\n', 1)
             msg = message.Message.from_raw_headers(headers)
@@ -81,6 +76,11 @@ class TCP(asyncio.Protocol):
             # assert len(msg._raw_payload) == int(msg.headers['Content-Length'])
             LOG.log(5, 'Received via TCP: "%s"', msg)
             asyncio.ensure_future(self.app._dispatch(self, msg, None))
+
+        self._data += data
+        LOG.log(3, 'Received on socket %s', data)
+        if data == b'\r\n\r\n':
+            return
 
 
 class WS:
