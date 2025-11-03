@@ -21,7 +21,7 @@ class Auth(MutableMapping):
             # import ipdb; ipdb.set_trace()
             for k, v in self._auth.items():
                 if k == 'algorithm':
-                    args.append('%s=%s' % (k, v))
+                    args.append((k, v) % '%s=%s')
                 else:
                     args.append('%s="%s"' % (k, v))
             r += ','.join(args)
